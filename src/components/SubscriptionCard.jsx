@@ -66,7 +66,7 @@ export default function SubscriptionCard({ sub, period, nextPeriod, history, acc
 
       {period && (
         <div className="period-box">
-          <strong>Next period #{nextPeriod}</strong>
+          <strong>Earliest unsettled period #{nextPeriod}</strong>
           <span>
             {" "}{fmtTs(period.window_start)} → {fmtTs(period.window_end)}
             {" · "}
@@ -75,7 +75,10 @@ export default function SubscriptionCard({ sub, period, nextPeriod, history, acc
             settled: {period.settled || "not yet"}
           </span>
           {!period.ended && <div className="hint">A period can only be checked once it has ended.</div>}
-          {period.settled && <div className="hint">This period is already settled — check the next one.</div>}
+          {nextPeriod <= Number(sub.periods_settled ?? 0) && (
+            <div className="hint">An earlier period is still unsettled — it is checked before later periods.</div>
+          )}
+          {period.settled && <div className="hint">This period was just settled — reload the subscription to pick the next unsettled one.</div>}
         </div>
       )}
 
