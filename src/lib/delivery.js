@@ -110,20 +110,71 @@ export const subscriptionsOfProvider = (client, address, addr) =>
 export const checkSourceUrl = (client, address, url, kind) =>
   readContract(client, address, "check_source_url", [url, kind]);
 
+// Settled periods from the check history. Only DELIVERED / NOT_DELIVERED settle
+// a period — an UNREADABLE check records nothing and leaves the period open,
+// so UNREADABLE history entries must NOT count as settled.
+export function settledPeriodsFromHistory(history) {
+  const settled = new Set();
+  for (const h of history ?? []) {
+    const n = Number(h?.period);
+    if (
+      Number.isInteger(n) &&
+      n >= 1 &&
+      (h?.outcome === "DELIVERED" || h?.outcome === "NOT_DELIVERED")
+    ) {
+      settled.add(n);
+    }
+  }
+  return settled;
+}
+
+// Select the earliest actually-unsettled period. The contract permits
+// out-of-order settlement, so `periods_settled + 1` is wrong: if period 2
+// settles before period 1, periods_settled is 1 and +1 points at the
+// already-settled period 2, leaving period 1 unreachable from the UI.
+// The earliest unsettled period is always <= periods_settled + 1 (pigeonhole:
+// there are only periods_settled settled periods), so scanning 1..S+1 finds
+// it. History proves some periods settled without a read; every other
+// candidate is verified with get_period, which also supplies the window the
+// UI shows.
+export async function findEarliestUnsettledPeriod(client, address, id, sub, history) {
+  const settled = settledPeriodsFromHistory(history);
+  const upper = Number(sub?.periods_settled ?? 0) + 1;
+  const candidates = [];
+  for (let p = 1; p <= upper; p += 1) {
+    if (!settled.has(p)) candidates.push(p);
+  }
+  const checks = await Promise.all(
+    candidates.map(async (p) => {
+      try {
+        const per = await readPeriod(client, address, id, p);
+        return { p, settled: Boolean(per?.settled), period: per };
+      } catch {
+        return { p, settled: false, period: null };
+      }
+    }),
+  );
+  const found = checks.find((c) => !c.settled);
+  if (found) return { nextPeriod: found.p, period: found.period };
+  // Unreachable by the pigeonhole bound unless chain state moved mid-load.
+  // Fall back to the upcoming period so the UI still shows a window.
+  let period = null;
+  try {
+    period = await readPeriod(client, address, id, upper + 1);
+  } catch {
+    period = null;
+  }
+  return { nextPeriod: upper + 1, period };
+}
+
 // Load everything the subscription detail needs: the record, its check history,
-// and the next unsettled period's window.
+// and the earliest unsettled period's window.
 export async function readSubscriptionDetail(client, address, id) {
   const [sub, history] = await Promise.all([
     readSubscription(client, address, id),
     readPeriodHistory(client, address, id),
   ]);
-  const nextPeriod = Number(sub.periods_settled ?? 0) + 1;
-  let period = null;
-  try {
-    period = await readPeriod(client, address, id, nextPeriod);
-  } catch {
-    period = null;
-  }
+  const { nextPeriod, period } = await findEarliestUnsettledPeriod(client, address, id, sub, history);
   return { sub, history, period, nextPeriod };
 }
 
