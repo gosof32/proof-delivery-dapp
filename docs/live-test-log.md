@@ -24,7 +24,9 @@ periods_settled + 1) is deployed at https://proof-delivery-dapp.vercel.app/.
 - [x] Create subscription #2 (8 Dec 22:23 WIB)
 - [ ] Period-1 delivery: one commit to a public gosof32 repo during period 1
       (this file's creation commit counts if pushed inside period 1)
+      DONE 8 Dec 22:29 WIB — docs/live-test-log.md, commit de19e01.
 - [ ] Period-2 delivery: one commit to a public gosof32 repo during period 2
+      DONE 9 Dec 22:42 WIB — docs/live-test-log.md, commit pending.
 - [ ] After period 2 ends (10 Dec after 22:23 WIB): check(2) in Studio —
       expect DELIVERED, periods_settled 0 → 1, stays ACTIVE
 - [ ] Wait ≥ 1h, open the dApp, look up subscription #2 — must show
@@ -37,3 +39,4 @@ periods_settled + 1) is deployed at https://proof-delivery-dapp.vercel.app/.
 
 - 8 Dec 22:23 WIB — subscription #2 created, FINALIZED.
 - 8 Dec evening WIB — this file created (period-1 delivery commit).
+- 9 Dec 22:42 WIB — this file updated (period-2 delivery commit).
