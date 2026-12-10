@@ -26,7 +26,7 @@ periods_settled + 1) is deployed at https://proof-delivery-dapp.vercel.app/.
       (this file's creation commit counts if pushed inside period 1)
       DONE 8 Dec 22:29 WIB — docs/live-test-log.md, commit de19e01.
 - [ ] Period-2 delivery: one commit to a public gosof32 repo during period 2
-      DONE 9 Dec 22:42 WIB — docs/live-test-log.md, commit pending.
+      DONE 9 Dec 22:42 WIB — docs/live-test-log.md, commit d455771.
 - [ ] After period 2 ends (10 Dec after 22:23 WIB): check(2) in Studio —
       expect DELIVERED, periods_settled 0 → 1, stays ACTIVE
 - [ ] Wait ≥ 1h, open the dApp, look up subscription #2 — must show
